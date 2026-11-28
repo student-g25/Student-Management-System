@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CampusDesk student management workspace. Find, manage, and back up student records.">
+  <meta name="theme-color" content="#102820">
+  <title>CampusDesk · Student Management</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main id="sign-in-panel" class="sign-in-layout" aria-labelledby="sign-in-title">
+    <div class="sign-in-card surface">
+      <span class="brand-icon" data-icon="cap"></span>
+      <h1 id="sign-in-title">CampusDesk</h1>
+      <p id="session-message" role="status">Connecting to the student workspace…</p>
+      <form id="sign-in-form" hidden>
+        <label>Administrator password<input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="error-message" id="sign-in-error" role="alert" hidden></p>
+        <button class="button primary" type="submit">Sign in</button>
+      </form>
+    </div>
+  </main>
+  <aside class="sidebar" id="sidebar" hidden>
+    <a class="brand" href="#students" aria-label="CampusDesk student directory">
+      <span class="brand-icon" data-icon="cap"></span>
+      <span><strong>CampusDesk</strong><small>Student Management</small></span>
+    </a>
+    <nav class="navigation" aria-label="Workspace">
+      <p class="nav-caption">WORKSPACE</p>
+      <a href="#overview" data-view="overview"><span data-icon="grid"></span>Overview</a>
+      <a href="#students" data-view="students" aria-current="page"><span data-icon="users"></span>Students</a>
+      <a href="#departments" data-view="departments"><span data-icon="building"></span>Departments</a>
+      <p class="nav-caption tools-caption">TOOLS</p>
+      <a href="#backups" data-view="backups"><span data-icon="database"></span>Data &amp; backups</a>
+    </nav>
+    <div class="workspace-note">
+      <span class="workspace-icon" data-icon="shield"></span>
+      <span><strong>Student workspace</strong><small>Saved to the database</small></span>
+    </div>
+  </aside>
+  <button class="nav-overlay" id="nav-overlay" aria-label="Close navigation" hidden></button>
+  <div class="shell" id="workspace-shell" hidden>
+    <header class="topbar">
+      <div class="breadcrumbs"><button class="icon-button mobile-toggle" id="mobile-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" data-icon="menu"></button><span class="breadcrumb-root">Workspace</span><span class="breadcrumb-divider" data-icon="chevron-right"></span><strong id="current-view">Students</strong></div>
+      <div class="top-actions"><div class="top-date"><span data-icon="calendar"></span><time id="current-date"></time></div><button class="button secondary" type="button" id="sign-out">Sign out</button></div>
+    </header>
+    <main id="main">
+      <section id="students-panel" class="view-panel">
+        <div class="hero">
+          <div class="hero-art" aria-hidden="true"></div>
+          <div class="hero-content">
+            <h1>Student management</h1>
+            <p>Manage student records, enrollment, and contact details in one place.</p>
+            <button type="button" class="button hero-button" data-add><span data-icon="plus"></span>Add student</button>
+          </div>
+        </div>
+        <div class="stats-grid" data-stats></div>
+        <section class="directory surface" aria-labelledby="directory-title">
+          <div class="directory-header">
+            <div><h2 id="directory-title">Student directory <span class="count-badge" id="record-badge"></span></h2><p>View and manage all student records.</p></div>
+            <div class="directory-actions"><button class="icon-button" type="button" id="refresh-directory" aria-label="Refresh directory" title="Refresh directory" data-icon="refresh"></button><button type="button" class="button secondary" id="export-csv"><span data-icon="download"></span> Export CSV</button></div>
+          </div>
+          <div class="filters">
+            <label class="search-field"><span data-icon="search"></span><input type="search" id="search" aria-label="Search students" placeholder="Search by name, ID, or email"></label>
+            <label class="select-field"><span data-icon="building"></span><select id="department-filter" aria-label="Filter by department"><option value="">All departments</option></select><span class="select-chevron" data-icon="chevron-down"></span></label>
+            <label class="select-field"><span data-icon="layers"></span><select id="semester-filter" aria-label="Filter by semester"><option value="">All semesters</option></select><span class="select-chevron" data-icon="chevron-down"></span></label>
+          </div>
+          <div class="table-scroll">
+            <table aria-label="Student records">
+              <thead><tr><th scope="col">Student</th><th scope="col">Student ID</th><th scope="col">Department</th><th scope="col">Semester</th><th scope="col">Status</th><th scope="col" class="actions-col"><span class="visually-hidden">Actions</span></th></tr></thead>
+              <tbody id="student-rows"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="empty-state" hidden><span class="empty-icon" data-icon="search"></span><h3 id="empty-title"></h3><p id="empty-text"></p><button type="button" class="button secondary" id="empty-action"></button></div>
+          <footer class="table-footer"><p id="record-range" aria-live="polite"></p><nav class="pagination" id="pagination" aria-label="Student directory pages"></nav></footer>
+        </section>
+      </section>
+      <section id="overview-panel" class="view-panel" hidden>
+        <div class="page-heading"><div><h1>Overview</h1><p>See enrollment across your student directory.</p></div><a class="button primary" href="#students"><span data-icon="users"></span>View students</a></div>
+        <div class="stats-grid" data-stats></div>
+        <section class="surface content-card" aria-labelledby="enrollment-heading"><h2 id="enrollment-heading">Enrollment by semester</h2><div id="enrollment"></div></section>
+      </section>
+      <section id="departments-panel" class="view-panel" hidden>
+        <div class="page-heading"><div><h1>Departments</h1><p>Browse departments and see their enrolled students.</p></div></div>
+        <div class="department-grid" id="department-grid"></div>
+      </section>
+      <section id="backups-panel" class="view-panel" hidden>
+        <div class="page-heading"><div><h1>Data &amp; backups</h1><p>Download a copy of your student records or import records from a backup.</p></div></div>
+        <div class="backup-grid">
+          <section class="surface content-card"><span class="stat-icon mint" data-icon="download"></span><h2>Export records</h2><p>Download all student records as a JSON backup or a CSV spreadsheet.</p><div class="card-actions"><button type="button" class="button primary" id="export-json"><span data-icon="download"></span>Export JSON</button><button type="button" class="button secondary" id="export-all-csv">Export CSV</button></div></section>
+          <section class="surface content-card"><span class="stat-icon lilac" data-icon="upload"></span><h2>Import a backup</h2><p>Choose a CampusDesk JSON backup. Records with matching student IDs are updated.</p><button type="button" class="button secondary" id="import-button"><span data-icon="upload"></span>Choose JSON file</button><input type="file" id="import-file" accept=".json,application/json" hidden><p class="migration-note">To transfer browser-only records, export a JSON backup from the <a href="https://campusdesk-student-directory.vibrantgrackle8.chatgpt.site" target="_blank" rel="noopener">original CampusDesk</a> and import it here.</p></section>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="student-dialog" class="dialog" aria-labelledby="student-dialog-title">
+    <form id="student-form">
+      <header class="dialog-header"><div><h2 id="student-dialog-title"></h2><p id="student-dialog-subtitle"></p></div><button type="button" class="icon-button dialog-close" data-close="student-dialog" data-icon="x" aria-label="Close"></button></header>
+      <div class="form-content">
+        <div class="form-grid">
+          <label>Full name <span aria-hidden="true">*</span><input name="name" required maxlength="100" autocomplete="off" placeholder="e.g. Maya Patel"></label>
+          <label>Student ID <span aria-hidden="true">*</span><input name="id" required maxlength="40" autocomplete="off" placeholder="e.g. STU-2026-001"></label>
+          <label>Department <span aria-hidden="true">*</span><input name="department" required maxlength="100" list="department-options" placeholder="Select or enter a department"><datalist id="department-options"></datalist></label>
+          <label>Semester <span aria-hidden="true">*</span><span class="form-select"><select name="semester" required aria-label="Semester"><option value="">Select a semester</option></select><span data-icon="chevron-down"></span></span></label>
+          <label>Email<input name="email" type="email" maxlength="180" placeholder="student@example.com"></label>
+          <label>Phone<input name="phone" type="tel" maxlength="40" placeholder="Enter phone number"></label>
+          <label>Enrollment status<span class="form-select"><select name="status"><option>Active</option><option>On leave</option><option>Graduated</option></select><span data-icon="chevron-down"></span></span></label>
+          <label class="whole-field">Address<textarea name="address" maxlength="300" rows="2" placeholder="Enter address"></textarea></label>
+        </div>
+        <p id="form-error" class="error-message" role="alert" hidden></p>
+      </div>
+      <footer class="dialog-footer"><button type="button" class="button secondary" data-close="student-dialog">Cancel</button><button type="submit" class="button primary" id="save-student">Add student</button></footer>
+    </form>
+  </dialog>
+  <dialog id="details-dialog" class="dialog" aria-labelledby="details-title">
+    <header class="dialog-header"><div><h2 id="details-title">Student details</h2><p id="details-subtitle"></p></div><button type="button" class="icon-button dialog-close" data-close="details-dialog" data-icon="x" aria-label="Close"></button></header>
+    <dl class="details-grid" id="detail-fields"></dl>
+    <footer class="dialog-footer"><button type="button" class="button danger-outline" id="details-delete"><span data-icon="trash"></span>Delete</button><button type="button" class="button primary" id="details-edit"><span data-icon="edit"></span>Edit student</button></footer>
+  </dialog>
+  <dialog id="confirm-dialog" class="dialog confirm-dialog" aria-labelledby="confirm-title">
+    <header class="dialog-header"><div><h2 id="confirm-title"></h2><p id="confirm-message"></p></div><button type="button" class="icon-button dialog-close" data-close="confirm-dialog" data-icon="x" aria-label="Close"></button></header>
+    <footer class="dialog-footer"><button type="button" class="button secondary" data-close="confirm-dialog" autofocus>Cancel</button><button type="button" class="button primary" id="confirm-action"></button></footer>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden><span id="toast-icon" data-icon="check"></span><span id="toast-text"></span><button type="button" class="icon-button" id="toast-close" data-icon="x" aria-label="Dismiss notification"></button></div>
+</body>
+</html>
