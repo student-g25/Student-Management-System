@@ -1,5 +1,7 @@
 # CampusDesk
 
+[Open CampusDesk](https://campusdesk-gold.vercel.app)
+
 CampusDesk keeps student records in PostgreSQL. The browser app and its same-origin API bridge run on Vercel. The Node.js API and database run on Render. Signed-in administrators can manage the directory, search and filter it, and export CSV or import and export CampusDesk JSON backups.
 
 ## Local development
