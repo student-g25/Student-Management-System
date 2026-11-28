@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="CampusDesk student management workspace. Find, manage, and back up student records.">
-  <meta name="theme-color" content="#102820">
+  <meta name="theme-color" content="#f8f7f4">
   <title>CampusDesk · Student Management</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
@@ -12,28 +12,36 @@
 </head>
 <body>
   <main id="sign-in-panel" class="sign-in-layout" aria-labelledby="sign-in-title">
-    <div class="sign-in-card surface">
-      <span class="brand-icon" data-icon="cap"></span>
-      <h1 id="sign-in-title">CampusDesk</h1>
-      <p id="session-message" role="status">Connecting to the student workspace…</p>
-      <form id="sign-in-form" hidden>
-        <label>Administrator password<input name="password" type="password" autocomplete="current-password" required></label>
-        <p class="error-message" id="sign-in-error" role="alert" hidden></p>
-        <button class="button primary" type="submit">Sign in</button>
-      </form>
+    <div class="sign-in-card">
+      <div class="sign-in-content">
+        <div class="brand sign-in-brand">
+          <span class="brand-icon" data-icon="cap"></span>
+          <strong>CampusDesk</strong>
+        </div>
+        <div class="sign-in-fields">
+          <h1 id="sign-in-title">Welcome back.</h1>
+          <p id="session-message" role="status">Connecting to the student workspace…</p>
+          <form id="sign-in-form" hidden>
+            <label>Administrator password<input name="password" type="password" autocomplete="current-password" required></label>
+            <p class="error-message" id="sign-in-error" role="alert" hidden></p>
+            <button class="button primary" type="submit">Sign in</button>
+          </form>
+        </div>
+      </div>
+      <div class="sign-in-art" aria-hidden="true"></div>
     </div>
   </main>
   <aside class="sidebar" id="sidebar" hidden>
     <a class="brand" href="#students" aria-label="CampusDesk student directory">
       <span class="brand-icon" data-icon="cap"></span>
-      <span><strong>CampusDesk</strong><small>Student Management</small></span>
+      <span><strong>CampusDesk</strong><small>Student records</small></span>
     </a>
     <nav class="navigation" aria-label="Workspace">
-      <p class="nav-caption">WORKSPACE</p>
+      <p class="nav-caption">Workspace</p>
       <a href="#overview" data-view="overview"><span data-icon="grid"></span>Overview</a>
       <a href="#students" data-view="students" aria-current="page"><span data-icon="users"></span>Students</a>
       <a href="#departments" data-view="departments"><span data-icon="building"></span>Departments</a>
-      <p class="nav-caption tools-caption">TOOLS</p>
+      <p class="nav-caption tools-caption">Tools</p>
       <a href="#backups" data-view="backups"><span data-icon="database"></span>Data &amp; backups</a>
     </nav>
     <div class="workspace-note">
@@ -53,14 +61,14 @@
           <div class="hero-art" aria-hidden="true"></div>
           <div class="hero-content">
             <h1>Student management</h1>
-            <p>Manage student records, enrollment, and contact details in one place.</p>
+            <p>Keep enrollment, contact details, and student records organized.</p>
             <button type="button" class="button hero-button" data-add><span data-icon="plus"></span>Add student</button>
           </div>
         </div>
         <div class="stats-grid" data-stats></div>
         <section class="directory surface" aria-labelledby="directory-title">
           <div class="directory-header">
-            <div><h2 id="directory-title">Student directory <span class="count-badge" id="record-badge"></span></h2><p>View and manage all student records.</p></div>
+            <div><h2 id="directory-title">Student directory <span class="count-badge" id="record-badge"></span></h2></div>
             <div class="directory-actions"><button class="icon-button" type="button" id="refresh-directory" aria-label="Refresh directory" title="Refresh directory" data-icon="refresh"></button><button type="button" class="button secondary" id="export-csv"><span data-icon="download"></span> Export CSV</button></div>
           </div>
           <div class="filters">
