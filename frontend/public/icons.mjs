@@ -1,5 +1,4 @@
 const paths = {
-  cap: '<path d="M2 9.5 12 4l10 5.5L12 15 2 9.5z"/><path d="M6 12v5c3.5 3 8.5 3 12 0v-5m4-2.5V16"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.4 6M20 4v7h-7"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-3-12a4 4 0 0 1 0 8"/><circle cx="9" cy="7" r="4"/>',

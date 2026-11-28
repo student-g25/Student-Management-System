@@ -6,7 +6,7 @@
   <meta name="description" content="CampusDesk student management workspace. Find, manage, and back up student records.">
   <meta name="theme-color" content="#fff8e6">
   <title>CampusDesk · Student Management</title>
-  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="./campusdesk-logo.png">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.mjs"></script>
 </head>
@@ -15,7 +15,7 @@
     <div class="sign-in-card">
       <div class="sign-in-content">
         <div class="brand sign-in-brand">
-          <span class="brand-icon" data-icon="cap"></span>
+          <img class="brand-icon" src="./campusdesk-logo.png" width="44" height="44" alt="">
           <strong>CampusDesk</strong>
         </div>
         <div class="sign-in-fields">
@@ -33,7 +33,7 @@
   </main>
   <aside class="sidebar" id="sidebar" hidden>
     <a class="brand" href="#students" aria-label="CampusDesk student directory">
-      <span class="brand-icon" data-icon="cap"></span>
+      <img class="brand-icon" src="./campusdesk-logo.png" width="44" height="44" alt="">
       <span><strong>CampusDesk</strong><small>Student records</small></span>
     </a>
     <nav class="navigation" aria-label="Workspace">
@@ -52,7 +52,9 @@
   <button class="nav-overlay" id="nav-overlay" aria-label="Close navigation" hidden></button>
   <div class="shell" id="workspace-shell" hidden>
     <header class="topbar">
-      <div class="breadcrumbs"><button class="icon-button mobile-toggle" id="mobile-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" data-icon="menu"></button><span class="breadcrumb-root">Workspace</span><span class="breadcrumb-divider" data-icon="chevron-right"></span><strong id="current-view">Students</strong></div>
+      <div class="breadcrumbs"><button class="icon-button mobile-toggle" id="mobile-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" data-icon="menu"></button>
+        <a class="mobile-brand" href="#students" aria-label="CampusDesk student directory"><img class="brand-icon" src="./campusdesk-logo.png" width="28" height="28" alt=""></a>
+        <span class="breadcrumb-root">Workspace</span><span class="breadcrumb-divider" data-icon="chevron-right"></span><strong id="current-view">Students</strong></div>
       <div class="top-actions"><div class="top-date"><span data-icon="calendar"></span><time id="current-date"></time></div><button class="button secondary" type="button" id="sign-out">Sign out</button></div>
     </header>
     <main id="main">
