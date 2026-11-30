@@ -1,61 +1,75 @@
 # Student Management System
 
-[Open CampusDesk](https://campusdesk-gold.vercel.app)
+CampusDesk is a C data structures and algorithms project for managing student records. The C17 backend handles student records, search, backups and administrator sessions. The browser interface runs on Vercel, and the C API and PostgreSQL run on Render.
 
-CampusDesk keeps student records in PostgreSQL. The browser app and its same-origin API bridge run on Vercel. The C17 API and database run on Render. Signed-in administrators can manage the directory, search and filter it, and export CSV or import and export CampusDesk JSON backups.
+**[Open the live CampusDesk demo](https://campusdesk-gold.vercel.app)**
+
+## What CampusDesk does
+
+- Add, view, edit and delete records with a student ID, name, department, semester, enrollment status and contact details.
+- Search by name, student ID, email, phone or address. Filter the directory by department and semester.
+- View enrollment totals by semester and student counts by department.
+- Export the entire directory or the current search results as CSV. Export a complete backup as JSON and import it to add new records or update matching IDs.
 
 ## C data structures and algorithms
 
-| Website operation | C implementation |
+| Concept | Where the application uses it |
 | --- | --- |
-| Search the directory | The browser submits the search text to the C API. Knuth–Morris–Pratt builds one prefix table and scans each student's name, ID, email, phone and address. Case conversion uses Unicode rules. For a query of length *m* and *n* bytes of field text, matching takes O(m + n) time. |
-| Import a JSON backup | Each validated record occupies one element in an array of `Student` structures. Merge sort orders the array by normalised ID in O(k log k) comparisons with O(k) auxiliary space for *k* students. A linear pass detects repeated IDs. The API then merges the entire file with one SQL statement. |
-| Add, edit and delete | C validates the fields and uses parameterised libpq queries. A primary key enforces unique student IDs. Updates and deletes match the record revision to prevent a stale form from overwriting a newer change. |
+| Structures and arrays | Each record in a backup is validated into a `Student` structure. The import uses a dynamically allocated array of these structures. |
+| Knuth–Morris–Pratt (KMP) search | The C API builds one prefix table for the search text and reuses it across student fields. Matching takes O(m + n) time for a pattern of length *m* and *n* bytes of searchable text. |
+| Merge sort | The C API sorts backup records by normalized student ID in O(k log k) comparisons with O(k) auxiliary space for *k* records. A linear scan then detects adjacent duplicate IDs before PostgreSQL applies any changes. |
 
-Run `make test` to check search matches, Unicode IDs, sort order and duplicate rejection.
+PostgreSQL enforces unique IDs. Edits and deletes check the record revision so a stale form cannot overwrite a newer change. The backend uses parameterized SQL through libpq.
 
-The algorithms and student model are in [backend/students.c](backend/students.c), HTTP and sessions in [backend/server.c](backend/server.c), and persistence in [backend/database.c](backend/database.c). The browser interface uses HTML, CSS and JavaScript. It applies department and semester filters to search results and handles file selection and downloads.
+| Source | Responsibility |
+| --- | --- |
+| [`backend/students.c`](backend/students.c) | Validation, ID normalization, KMP search and merge sort |
+| [`backend/server.c`](backend/server.c) | HTTP routes, administrator sign-in and session handling |
+| [`backend/database.c`](backend/database.c) | PostgreSQL queries and backup import |
+| [`tests/students.c`](tests/students.c) | Tests for search, sort order and duplicate detection |
+| [`frontend/public/`](frontend/public/) | HTML, CSS and JavaScript for the browser interface |
+| [`frontend/api/bridge.mjs`](frontend/api/bridge.mjs) | Vercel endpoint that forwards browser requests to the C API |
 
-## Local development
+## Run locally
 
-Install a C compiler, Make, pkg-config and PostgreSQL. On Debian or Ubuntu, the development libraries are `libevent-dev libjansson-dev libicu-dev libpq-dev libssl-dev`. Start PostgreSQL and create a database accessible to your local account. From the repository root, run the following in Bash.
+These commands target Debian or Ubuntu. On Windows, run them in an Ubuntu WSL terminal.
 
-```sh
-createdb campusdesk
+```bash
+sudo apt update
+sudo apt install build-essential pkg-config postgresql libevent-dev libjansson-dev libicu-dev libpq-dev libssl-dev
+sudo service postgresql start
+
+git clone https://github.com/student-g25/Student-Management-System.git
+cd Student-Management-System
+```
+
+If your local Linux user needs a PostgreSQL login, create it and a database it owns. Run these commands once per new local setup.
+
+```bash
+sudo -u postgres createuser "$USER"
+sudo -u postgres createdb -O "$USER" campusdesk
+```
+
+Build and test the C code, then enter a local administrator password of at least 16 characters when prompted.
+
+```bash
 make
+make test
 export DATABASE_URL=postgresql:///campusdesk
-read -rs -p 'Local administrator password: ' ADMIN_PASSWORD
+read -rsp 'Local administrator password: ' ADMIN_PASSWORD
 export ADMIN_PASSWORD
+printf '\n'
 ./build/campusdesk
 ```
 
-Enter a local administrator password of at least 16 characters. Open http://127.0.0.1:3000. The C process creates the required tables on startup and serves the frontend and API on the same origin during local development.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000) and sign in with the password you entered. The executable creates the database tables on startup and serves the browser interface locally. The algorithm tests also run independently of PostgreSQL with `make test`.
 
-## Render
+## Deployment
 
-The existing Render web service uses its native Debian build environment. Its configured `npm ci` hook compiles the C executable and `npm start` launches it. All student API requests run in the C process. The production health endpoint is `/healthz`.
+**Render.** The [Blueprint](render.yaml) configures the web service, PostgreSQL and the `/healthz` endpoint. Render's `npm ci` build hook compiles the C executable, and `npm start` launches it. Configure `DATABASE_URL`, `ADMIN_PASSWORD` and `CAMPUSDESK_PROXY_SECRET` in Render. The Blueprint uses free plans. A free Render PostgreSQL database expires after 30 days.
 
-The service reads `DATABASE_URL`, `ADMIN_PASSWORD` and `CAMPUSDESK_PROXY_SECRET` from its environment. The C implementation uses the existing database schema, session cookies and backup format. The Blueprint uses free plans. A free Render PostgreSQL database expires after 30 days.
+**Vercel.** Set the root directory to `frontend`, the framework preset to **Other**, and the output directory to `public`. Set `RENDER_API_URL` to the Render API's HTTPS origin and `CAMPUSDESK_PROXY_SECRET` to the matching secret from Render. Sign in to the deployed site using the administrator password configured in Render.
 
-## Vercel
+## Transfer an existing backup
 
-Import the same repository with these project settings:
-
-| Setting | Value |
-| --- | --- |
-| Root Directory | `frontend` |
-| Framework Preset | Other |
-| Output Directory | `public` |
-
-Set the following server-side environment variables before deploying:
-
-| Variable | Value |
-| --- | --- |
-| `RENDER_API_URL` | The HTTPS origin of the Render API |
-| `CAMPUSDESK_PROXY_SECRET` | The matching secret from the Render service |
-
-Sign in on the Vercel site using the Render service's `ADMIN_PASSWORD`. Keep the database connection and administrator password in Render.
-
-## Transfer existing records
-
-In the original CampusDesk, open **Data & backups** and select **Export JSON** using the browser that contains your records. In the Vercel site, select **Choose JSON file** under **Data & backups**. CampusDesk updates matching student IDs and adds the remaining records.
+Open **Data & backups** in the copy of CampusDesk that contains your records and select **Export JSON**. In the destination copy, go to **Data & backups → Choose JSON file**, select the exported file and confirm the import. Matching student IDs are updated and new IDs are added. A backup file can contain up to 5,000 records and must fit within 4 MiB.
