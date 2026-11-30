@@ -19,8 +19,16 @@ cat > "$deps/sources.list" <<SOURCES
 deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian $VERSION_CODENAME main
 deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian-security $VERSION_CODENAME-security main
 SOURCES
+# Render can have a newer PostgreSQL client installed from a different
+# repository. Resolve our private dependency set solely from the signed indexes.
+touch "$deps/status"
+cat > "$deps/apt.conf" <<CONF
+Dir::Etc::parts "-";
+Dir::Etc::main "-";
+Dir::State::status "$deps/status";
+CONF
 apt_private() {
-  /usr/bin/apt-get -o Dir::Etc::sourcelist="$deps/sources.list" -o Dir::Etc::sourceparts=- \
+  APT_CONFIG="$deps/apt.conf" /usr/bin/apt-get -o Dir::Etc::sourcelist="$deps/sources.list" -o Dir::Etc::sourceparts=- \
     -o Dir::State::lists="$deps/lists" -o Dir::Cache::pkgcache="" -o Dir::Cache::srcpkgcache="" "$@"
 }
 (
