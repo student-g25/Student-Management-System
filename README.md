@@ -1,4 +1,4 @@
-# CampusDesk
+# Student Management System
 
 [Open CampusDesk](https://campusdesk-gold.vercel.app)
 
