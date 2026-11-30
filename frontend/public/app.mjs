@@ -13,6 +13,7 @@ const studentDialog = $("student-dialog");
 const detailsDialog = $("details-dialog");
 const confirmDialog = $("confirm-dialog");
 let students = [];
+let searchState;
 let storageError;
 let loadNumber = 0;
 let page = 1;
@@ -113,16 +114,37 @@ function groupedDepartments(list) {
   return [...groups].sort(([first], [second]) => first.localeCompare(second));
 }
 
+function syncSearch(list) {
+  const query = search.value.trim();
+  if (searchState?.query === query && searchState.list === list) return;
+  clearTimeout(searchState?.timer);
+  searchState = undefined;
+  if (!query || !list.length) return;
+
+  const state = { query, list, ids: undefined, error: undefined };
+  searchState = state;
+  state.timer = setTimeout(async () => {
+    try {
+      const result = await request("search", { method: "POST", payload: { query } });
+      if (searchState !== state) return;
+      state.ids = new Set(result.ids);
+    } catch (error) {
+      if (searchState !== state) return;
+      state.error = error.message;
+      if (error.status === 401) return handleApiError(error);
+    }
+    renderTable();
+  }, 150);
+}
+
 function currentResults(list) {
-  const query = search.value.trim().toLowerCase();
   const department = departmentFilter.value;
   const semester = semesterFilter.value;
-  return list.filter((student) => {
-    return (!department || student.department === department)
-      && (!semester || String(student.semester) === semester)
-      && (!query || [student.name, student.id, student.email, student.phone, student.address]
-        .some((value) => value.toLowerCase().includes(query)));
-  });
+  return list.filter((student) =>
+    (!department || student.department === department) &&
+    (!semester || String(student.semester) === semester) &&
+    (!searchState || searchState.ids?.has(student.id))
+  );
 }
 
 function syncDepartments(groups) {
@@ -196,7 +218,9 @@ function row(student) {
 
 function renderTable(list = records()) {
   closeMenu();
+  syncSearch(list);
   const results = currentResults(list);
+  const searching = searchState && !searchState.ids && !searchState.error;
   const total = Math.max(1, Math.ceil(results.length / pageSize));
   page = Math.min(page, total);
   const start = (page - 1) * pageSize;
@@ -204,14 +228,14 @@ function renderTable(list = records()) {
   $("record-badge").textContent = plural(list.length, "record");
   $("record-range").textContent = results.length
     ? "Showing " + (start + 1) + "–" + Math.min(start + pageSize, results.length) + " of " + plural(results.length, "student")
-    : "Showing 0 students";
+    : searching ? "Searching…" : "Showing 0 students";
   $("empty-state").hidden = results.length > 0;
   $("export-csv").disabled = results.length === 0;
   const hasFilters = Boolean(search.value || departmentFilter.value || semesterFilter.value);
-  $("empty-title").textContent = storageError ? "Student records unavailable" : hasFilters ? "No matching students" : "No students yet";
-  $("empty-text").textContent = storageError ?? (hasFilters ? "Try another search or clear the filters." : "Add a student to start your directory.");
+  $("empty-title").textContent = searching ? "Searching…" : searchState?.error ? "Search unavailable" : storageError ? "Student records unavailable" : hasFilters ? "No matching students" : "No students yet";
+  $("empty-text").textContent = searching ? "" : searchState?.error ?? storageError ?? (hasFilters ? "Try another search or clear the filters." : "Add a student to start your directory.");
   $("empty-action").textContent = hasFilters ? "Clear filters" : "Add student";
-  $("empty-action").hidden = Boolean(storageError);
+  $("empty-action").hidden = Boolean(storageError || searching);
   renderPagination(total);
 }
 

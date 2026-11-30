@@ -5,6 +5,7 @@ const methods = {
   session: ["GET", "POST", "DELETE"],
   students: ["GET", "POST", "PATCH", "DELETE"],
   import: ["POST"],
+  search: ["POST"],
 };
 
 export default async function bridge(req, res) {
@@ -53,6 +54,9 @@ export default async function bridge(req, res) {
       if (value) res.setHeader(key, value);
     }
     if (upstream.status === 204) return res.status(204).end();
+    if (upstream.status === 413 && !upstream.headers.get("content-type")?.includes("application/json")) {
+      return fail(413, "The request is too large.");
+    }
     if (!upstream.headers.get("content-type")?.includes("application/json")) {
       return fail(503, "The student server is unavailable. Try again shortly.");
     }

@@ -1,9 +1,10 @@
 {
   "name": "campusdesk",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "type": "module",
-  "engines": {"node": "24.x"},
-  "scripts": {"start": "node backend/server.mjs"},
-  "dependencies": {"express": "^5.2.1", "pg": "^8.16.3"}
+  "description": "Render build and start hooks for the native CampusDesk C service",
+  "scripts": {
+    "install": "sh backend/build-render.sh",
+    "start": "exec ./build/campusdesk"
+  }
 }
