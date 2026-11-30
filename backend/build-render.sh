@@ -41,9 +41,13 @@ apt_private() {
 libdir="$deps/root/usr/lib/$arch"
 # Only ship libraries that the application uses. Keep transitive dependencies
 # (such as ICU's character tables) next to the executable as well.
+mkdir -p "$deps/runtime"
 for library in libevent-2.1 libjansson libicuuc libicudata libpq libssl libcrypto; do
-  cp -P "$libdir/$library".so.* build/lib/
+  cp -P "$libdir/$library".so.* "$deps/runtime/"
 done
+# Replace directory entries atomically so a running local API can finish using
+# the old shared libraries while the next build is prepared.
+mv -f "$deps/runtime/"* build/lib/
 make CPPFLAGS="-I$deps/root/usr/include -I$deps/root/usr/include/$arch -I$deps/root/usr/include/postgresql" \
   LDFLAGS="-L$libdir" build/campusdesk test
 rm -rf "$deps"
